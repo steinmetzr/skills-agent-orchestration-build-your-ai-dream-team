@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Avery Chen",
+      "status": "In progress",
+      "recentActivity": "Published the updated setup guide and opened it for team review.",
+      "priority": "High"
+    },
+    {
+      "name": "Usage Insights",
+      "owner": "Jordan Patel",
+      "status": "On track",
+      "recentActivity": "Added the first weekly adoption charts to the analytics preview.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Accessibility Refresh",
+      "owner": "Sam Rivera",
+      "status": "Needs attention",
+      "recentActivity": "Keyboard testing found two focus-order issues on the settings page.",
+      "priority": "High"
+    },
+    {
+      "name": "Release Notes Hub",
+      "owner": "Taylor Morgan",
+      "status": "Planned",
+      "recentActivity": "Scope and milestones were agreed in this week's planning session.",
+      "priority": "Low"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A clear view of project owners, status, priorities, and recent activity.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <p class="eyebrow">Team overview</p>
+        <h1>Project Pulse</h1>
+        <p>See what the team is moving forward, who owns it, and where help is needed.</p>
+      </header>
+
+      <section aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The work at a glance</p>
+            <h2 id="projects-heading">Projects</h2>
+          </div>
+          <p id="project-count" aria-live="polite"></p>
+        </div>
+        <p id="load-error" class="load-error" role="alert" hidden>
+          Project information couldn’t be loaded. Please refresh the page to try again.
+        </p>
+        <p id="empty-state" class="empty-state" hidden>No projects are available right now.</p>
+        <div id="project-grid" class="project-grid" aria-busy="true"></div>
+      </section>
+    </main>
+
+    <script>
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+      const grid = document.getElementById("project-grid");
+      const errorMessage = document.getElementById("load-error");
+      const emptyState = document.getElementById("empty-state");
+      const projectCount = document.getElementById("project-count");
+
+      function addTextElement(parent, tagName, className, text) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        element.textContent = text;
+        parent.append(element);
+        return element;
+      }
+
+      function normalizeModifier(value) {
+        return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "unknown";
+      }
+
+      function renderProject(project) {
+        const statusModifier = normalizeModifier(project.status);
+        const priorityModifier = normalizeModifier(project.priority);
+        const card = document.createElement("article");
+        card.className = "project-card";
+        card.setAttribute("aria-label", project.name);
+        card.dataset.status = statusModifier;
+
+        const header = document.createElement("header");
+        header.className = "project-header";
+        addTextElement(header, "h3", "project-name", project.name);
+        addTextElement(header, "span", `status-badge status-${statusModifier}`, project.status);
+        card.append(header);
+
+        const metadata = document.createElement("dl");
+        metadata.className = "project-meta";
+        addTextElement(metadata, "dt", "", "Owner");
+        addTextElement(metadata, "dd", "", project.owner);
+        addTextElement(metadata, "dt", "", "Priority");
+        const priority = addTextElement(metadata, "dd", "", "");
+        addTextElement(priority, "span", `priority-badge priority-${priorityModifier}`, project.priority);
+        card.append(metadata);
+
+        const activity = document.createElement("div");
+        activity.className = "recent-activity";
+        addTextElement(activity, "h4", "", "Recent activity");
+        addTextElement(activity, "p", "", project.recentActivity);
+        card.append(activity);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed with status ${response.status}`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects) ||
+              data.projects.some((project) => !project ||
+                requiredFields.some((field) =>
+                  typeof project[field] !== "string" || !project[field].trim()))) {
+            throw new Error("Project data does not match the expected format");
+          }
+
+          if (data.projects.length === 0) {
+            emptyState.hidden = false;
+          } else {
+            const fragment = document.createDocumentFragment();
+            data.projects.forEach((project) => fragment.append(renderProject(project)));
+            grid.append(fragment);
+            projectCount.textContent = `${data.projects.length} projects`;
+          }
+        } catch (error) {
+          errorMessage.hidden = false;
+          console.error("Unable to load project data:", error);
+        } finally {
+          grid.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
